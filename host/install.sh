@@ -57,6 +57,9 @@ export LUMEN_PARAKEET_BIN="${PARAKEET_BIN:-parakeet-mlx}"
 export LUMEN_WHISPER_BIN="${WHISPER_BIN:-whisper-cli}"
 export LUMEN_GH_BIN="${GH_BIN:-gh}"
 ${LUMEN_WHISPER_MODEL:+export LUMEN_WHISPER_MODEL="$LUMEN_WHISPER_MODEL"}
+# Cleanup apps empty ~/Library/Logs; without the folder the redirect fails and Lumen
+# sees "Native host has exited".
+mkdir -p "$LOG_DIR" 2>/dev/null
 exec "$NODE_BIN" "$DIR/router.js" 2>>"$LOG_DIR/host.log"
 EOF
 chmod +x "$LAUNCHER"
