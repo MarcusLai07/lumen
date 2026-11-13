@@ -1,18 +1,27 @@
 <div align="center">
 
-# ✦ Lumen
+<img src="extension/icons/icon-128.png" width="80" alt="">
 
-**Your own AI in the browser sidebar.** Pick the model, sign in with the login you already have.
+# Lumen
 
-Built to replace Dia's chat · works in Chrome, Arc, Brave and Edge · macOS
+**Your own AI in the browser sidebar.**<br>
+Pick the model, sign in with the login you already have, and ask about the page you're on.
 
-<img src="docs/media/demo.gif" width="380" alt="Lumen: asking about a YouTube set, the ⚡ menu, the model picker and the extensions manager">
+Chrome · Arc · Brave · Edge · Dia &nbsp;—&nbsp; macOS
+
+[![Version](https://img.shields.io/github/manifest-json/v/MarcusLai07/lumen?filename=extension%2Fmanifest.json&style=flat-square&label=version&color=d97757)](extension/manifest.json)
+[![MIT license](https://img.shields.io/badge/license-MIT-4c4c4c?style=flat-square)](LICENSE)
+[![Sponsor](https://img.shields.io/badge/%E2%9D%A4_Sponsor-db61a2?style=flat-square&logo=github&logoColor=white)](https://github.com/sponsors/MarcusLai07)
+
+<br>
+
+<img src="docs/media/demo.gif" width="880" alt="Lumen docked beside a video page: asking which songs are in a DJ set, clicking a timestamp to jump the video, then the ⚡ menu, the model picker and the pull request list">
 
 <sub>[▶ Watch in full quality (MP4)](docs/media/demo.mp4)</sub>
 
 </div>
 
-## Install in one line
+## Install
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/MarcusLai07/lumen/main/install.sh | bash
@@ -24,7 +33,7 @@ It downloads Lumen to `~/Lumen`, sets up the small local router, copies the exte
 2. Click **Load unpacked** → press **⌘⇧G** → **⌘V** → Return → **Select**.
 3. Pin Lumen from the 🧩 menu and click it.
 
-That's it. **Update:** run the same line again, then click ↻ on Lumen in the extensions page.
+**Update:** run the same line again, then click ↻ on Lumen in the extensions page.
 
 <details>
 <summary><b>Options, uninstall, and what it installs</b></summary>
@@ -42,13 +51,13 @@ That's it. **Update:** run the same line again, then click ↻ on Lumen in the e
 
 Flags go after `bash -s --` when piped, e.g. `… | bash -s -- --with-video`.
 
-The router is copied to `~/Library/Application Support/lumen/` (macOS won't let a browser start programs inside `~/Documents`), and registered with Dia, Chrome, Arc, Brave, Edge and Chromium. API keys live in `~/.config/lumen/config.json`, readable only by you. Logs: `~/Library/Logs/lumen/host.log`.
+The router is copied to `~/Library/Application Support/lumen/` (macOS won't let a browser start programs inside `~/Documents`) and registered with Dia, Chrome, Arc, Brave, Edge and Chromium. API keys live in `~/.config/lumen/config.json`, readable only by you. Logs: `~/Library/Logs/lumen/host.log`.
 
-**Why the manual click?** Browsers only let you add an extension outside their store through *Load unpacked*. No script is allowed to do it for you.
+**Why the manual click?** Browsers only let you add an extension from outside their store through *Load unpacked*. No script is allowed to do it for you.
 
 </details>
 
-## Connect a model
+### Connect a model
 
 Open Lumen's **ⓘ** screen. Use a login you already have, or paste an API key.
 
@@ -65,23 +74,31 @@ Installed a CLI after Lumen? Run the install line again so the router finds it.
 
 <table>
 <tr>
-<td width="50%" valign="top">
-<img src="docs/media/chat.png" alt="A reply with clickable video timestamps">
-<b>Chat about your tabs.</b> The page you're on and any highlighted text go along. Type <code>@</code> for other tabs. Times like <code>3:55</code> in answers jump the video.
+<td width="33%" valign="top">
+<img src="docs/media/chat.png" alt="A reply listing a DJ set's tracks, each time a link that jumps the video">
+<br><b>Chat about your tabs.</b> The page you're on and any highlighted text go along; type <code>@</code> for other tabs. Times like <code>3:55</code> in an answer jump the video.
 </td>
-<td width="50%" valign="top">
+<td width="33%" valign="top">
 <img src="docs/media/menu.png" alt="The Instant tab of the ⚡ menu">
-<b>Instant actions, zero tokens.</b> Tech stack, video timestamps and transcripts, page outline, links, contacts, page info: worked out on your Mac, no AI.
+<br><b>Instant actions, zero tokens.</b> Tech stack, video timestamps and transcripts, page outline, links, contacts and page info, worked out on your Mac with no AI.
+</td>
+<td width="33%" valign="top">
+<img src="docs/media/models.png" alt="The model picker">
+<br><b>Any model, mid-chat.</b> Claude, GPT, Gemini or DeepSeek. Switch whenever you like; the chat carries over.
 </td>
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/media/models.png" alt="The model picker">
-<b>Any model, mid-chat.</b> Claude, GPT, Gemini, DeepSeek. Switch whenever; the chat carries over.
+<img src="docs/media/prs.png" alt="The pull request list: merged and closed PRs to mark read, then PRs waiting for your review with their checks">
+<br><b>Your pull requests, live.</b> Open PRs from every <code>gh</code> account, with checks and review status. New review requests open in a tab group; merged and closed ones wait until you mark them read.
 </td>
 <td valign="top">
-<img src="docs/media/skills.png" alt="The AI skills tab">
-<b>Skills.</b> Summarize, Explain, Translate, Compare tabs… or write your own. Type <code>/</code>, drag to reorder, edit or delete any of them.
+<img src="docs/media/skills.png" alt="The AI skills tab of the ⚡ menu">
+<br><b>Skills.</b> Summarize, Explain, Translate, Compare tabs… or write your own. Type <code>/</code>, drag to reorder, edit or delete any of them.
+</td>
+<td valign="top">
+<img src="docs/media/home.png" alt="The empty chat with the media strip: a DJ set playing and a paused live stream showing Go live">
+<br><b>A player for every tab.</b> Play, skip, seek and mute whatever's playing. Live streams get a <b>LIVE</b> tag; fall behind and <b>Go live</b> jumps back to now.
 </td>
 </tr>
 </table>
@@ -91,9 +108,8 @@ Installed a CLI after Lumen? Run the install line again so the router finds it.
 
 <br>
 
-- **Media strip:** a mini player for every tab playing audio or video: play, skip, seek, mute, jump to it. Live streams (YouTube Live, Twitch, sports) get a **LIVE** tag; fall behind and **Go live** jumps back to now.
 - **Save images & videos** from a page at full size, into `Downloads/Lumen/<site>/`.
-- **Pull requests**, like Arc's live folders: your open PRs from every `gh` account (review requested, yours, assigned) with CI and review status, checked every 3 minutes. New review requests can notify you and open in a "PRs" tab group, and those tabs close once the PR is merged. Merged and closed PRs notify you too and stay listed until you mark them read; the PR button counts everything waiting. On a PR page, ⚡ → Instant has its checks, a re-run of failed jobs, the full diff for follow-up questions, and the branch name. Needs the [GitHub CLI](https://cli.github.com) signed in (`gh auth login`).
+- **Pull request pages:** ⚡ → Instant has the PR's checks, a re-run of failed jobs, the full diff for follow-up questions, and the branch name. The list is checked every 3 minutes, finds a PR's tab anywhere (Dia live folders too), closes PR tabs once they're merged, and can notify you. Needs the [GitHub CLI](https://cli.github.com) signed in.
 - **Extensions manager** (🧩): every extension with on/off switches, options and remove.
 - **Attachments:** images, PDFs, text, a screenshot of the tab, or a recent download.
 - **Read-only browsing:** when it needs more, the AI can read your tabs and open links in the background. It never clicks or types, and asks before visiting links that came from nowhere. Allow one page and the rest of that site opens without asking for the rest of the chat; sites you name yourself never ask.
@@ -136,8 +152,12 @@ In Dia → Settings → Shortcuts, move **Chat…** (⌘E) and **New Chat** (⇧
 
 Everything runs on your machine. Your questions go only to the provider you pick. Chats are stored in the browser, keys in a file only you can read, and the router only answers Lumen's own extension ID.
 
+## Support
+
+Lumen is free and open source. If it's made your browsing better, you can chip in from anywhere, by card: [**❤ Sponsor on GitHub**](https://github.com/sponsors/MarcusLai07). Every bit keeps the updates coming. Thank you! ✦
+
 <details>
-<summary><b>How it works (for developers)</b></summary>
+<summary><b>For developers</b></summary>
 
 <br>
 
@@ -153,24 +173,18 @@ Side panel (extension/)  ──native messaging──▶  host/router.js  ──
 - The media strip (`extension/media.js`) needs no router. Add a site's skip buttons to `ADAPTERS`.
 - New provider: add a file in `host/providers/` and register it in `host/providers/index.js`.
 
-Dev tools:
-
 ```bash
 node dev/serve.js                                   # the panel at /extension/sidepanel.html?harness, with fake APIs
 node host/test-host.js "hello" claude-cli haiku     # the router, without a browser
-CHROME=/path/to/chrome-headless-shell node dev/capture.mjs   # re-record the screenshots and demo
+CHROME=/path/to/chrome-headless-shell node dev/capture.mjs   # re-record docs/media
 ```
+
+`dev/capture.mjs` drives the real panel, with demo data, docked in `dev/stage.html` (a stand-in browser window beside a video page) and records the hero video, `hero.png` and the panel screenshots.
 
 Upgrading from BYO Sidebar? Run the installer: it moves your keys and caches, and saved chats carry over.
 
 </details>
 
-## Support
-
-Lumen is free and open source. If it's made your browsing better and you'd like to chip in, you can sponsor the project — from anywhere, by card:
-
-[**❤ Sponsor on GitHub**](https://github.com/sponsors/MarcusLai07)
-
-Every bit keeps the updates coming. Thank you! ✦
+<br>
 
 <sub>Not affiliated with The Browser Company or Dia. MIT licensed. Motion by [anime.js](https://animejs.com) (MIT).</sub>

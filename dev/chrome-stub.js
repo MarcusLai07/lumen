@@ -110,12 +110,13 @@
     "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="64" height="64" fill="url(#g)"/></svg>`);
   const DEMO_PLAYERS = {
     1: { title: "MARTIN GARRIX B2B ALESSO LIVE @ ULTRA 2026", artist: "Martin Garrix", artwork: art("#ff7a45", "#7c3aed"), currentTime: 1532, duration: 4445 },
-    2: { title: "Die For You x Is There Someone Else", artist: "AM808", artwork: art("#f43f5e", "#f59e0b"), currentTime: 353, duration: 436 },
+    // A live stream, paused a few minutes back, so its GO LIVE button shows.
+    2: { title: "Night Drive Radio · 24/7 synthwave", artist: "Midnight FM", artwork: art("#22d3ee", "#6366f1"), currentTime: null, duration: null, live: true, atEdge: false, behind: 252 },
   };
   if (DEMO) {
     tabs[0].audible = true;
     tabs[1].audible = true;
-    tabs[1].title = "Die For You x Is There Someone Else – YouTube";
+    tabs[1].title = "Night Drive Radio · 24/7 synthwave – live";
     tabs[1].url = "https://www.youtube.com/watch?v=demo2";
   }
   const session = store("session");
