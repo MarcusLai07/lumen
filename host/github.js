@@ -18,14 +18,25 @@ function gh(args, token) {
 }
 
 // [{ login, token }] for every signed-in github.com account, the active one first.
-let accountsCache = null;
-async function accounts() {
-  if (accountsCache) return accountsCache;
+// Reading them runs gh several times (and gh auth status checks each token online), so
+// the list is kept for a while: the background's router lives as long as the browser
+// and polls every few minutes. A new `gh auth login` shows up within ACCOUNTS_TTL_MS;
+// a token GitHub rejects drops the list at once.
+const ACCOUNTS_TTL_MS = 15 * 60 * 1000;
+let accountsCache = null; // { at, list: Promise }
+function accounts() {
+  if (accountsCache && Date.now() - accountsCache.at < ACCOUNTS_TTL_MS) return accountsCache.list;
+  const list = readAccounts();
+  const entry = (accountsCache = { at: Date.now(), list });
+  list.catch(() => accountsCache === entry && (accountsCache = null));
+  return list;
+}
+
+async function readAccounts() {
   const status = JSON.parse(await gh(["auth", "status", "--json", "hosts"]));
   const list = (status.hosts?.["github.com"] || []).filter((a) => a.state === "success").sort((a, b) => b.active - a.active);
   if (!list.length) throw new Error("Not signed in to GitHub: run gh auth login.");
-  accountsCache = await Promise.all(list.map(async (a) => ({ login: a.login, token: (await gh(["auth", "token", "--user", a.login])).trim() })));
-  return accountsCache;
+  return Promise.all(list.map(async (a) => ({ login: a.login, token: (await gh(["auth", "token", "--user", a.login])).trim() })));
 }
 
 async function graphql(token, query, variables = {}, retry = true) {
@@ -38,6 +49,7 @@ async function graphql(token, query, variables = {}, retry = true) {
     throw e;
   });
   if (!res) return graphql(token, query, variables, false);
+  if (res.status === 401) accountsCache = null; // signed out or token revoked: read the logins again next time
   const body = await res.json().catch(() => ({}));
   if (!res.ok || body.errors?.length) throw new Error(body.errors?.[0]?.message || body.message || `GitHub ${res.status}`);
   return body.data;

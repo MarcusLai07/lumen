@@ -12,6 +12,8 @@ const providers = require("./providers");
 const config = require("./config");
 const video = require("./video");
 const github = require("./github");
+const memory = require("./memory");
+const bridge = require("./bridge");
 const { TOOLS, isLocal } = require("./providers/tools");
 
 const running = new Map(); // request id -> cancel()
@@ -111,7 +113,12 @@ net
 process.env.LUMEN_BRIDGE = BRIDGE;
 process.on("exit", () => fs.rmSync(BRIDGE, { force: true }));
 
+let firstMessage = true;
 async function handle(msg) {
+  if (firstMessage) {
+    firstMessage = false;
+    log(`first message: ${msg.type}`); // tells the log's routers apart (panel, PR poll, bridge…)
+  }
   if (msg.type === "hello") {
     send({
       type: "hello",
@@ -159,6 +166,35 @@ async function handle(msg) {
       send({ type: "github_result", id: msg.id, data: await github.run(msg.action, msg.input || {}) });
     } catch (e) {
       send({ type: "github_result", id: msg.id, error: e.message });
+    }
+    return;
+  }
+
+  // The RAM view: how much memory this browser uses (see memory.js).
+  if (msg.type === "memory") {
+    try {
+      send({ type: "memory_result", id: msg.id, data: await memory.usage() });
+    } catch (e) {
+      send({ type: "memory_result", id: msg.id, error: e.message });
+    }
+    return;
+  }
+
+  // A profile's background worker keeps this router as its bridge to the other
+  // profiles (see bridge.js); the RAM view asks the others through "profiles".
+  if (msg.type === "bridge") {
+    bridge.serve(msg.key, (m) => send(m));
+    return;
+  }
+  if (msg.type === "bridge_reply") {
+    bridge.reply(msg);
+    return;
+  }
+  if (msg.type === "profiles") {
+    try {
+      send({ type: "profiles_result", id: msg.id, data: await bridge.request(msg.action, msg.input || {}) });
+    } catch (e) {
+      send({ type: "profiles_result", id: msg.id, error: e.message });
     }
     return;
   }

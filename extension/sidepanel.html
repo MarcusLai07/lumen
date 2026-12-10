@@ -30,8 +30,8 @@
       <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="6" cy="5" r="1.8"/><circle cx="6" cy="15" r="1.8"/><circle cx="14" cy="15" r="1.8"/><path d="M6 6.8v6.4M14 13.2V8a2 2 0 0 0-2-2H9.5M11 4.2 9.3 6 11 7.8"/></svg>
       <span id="prs-badge" class="badge" hidden></span>
     </button>
-    <button id="ext-btn" class="icon" title="Manage extensions" aria-label="Manage extensions">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3.5a1.7 1.7 0 0 1 3.4 0V5H14a1 1 0 0 1 1 1v2.6h-1.4a1.7 1.7 0 0 0 0 3.4H15V15a1 1 0 0 1-1 1h-2.6v-1.4a1.7 1.7 0 0 0-3.4 0V16H5a1 1 0 0 1-1-1v-3h1.5a1.7 1.7 0 0 0 0-3.4H4V6a1 1 0 0 1 1-1h3z"/></svg>
+    <button id="mem-btn" class="icon" title="RAM: memory use and tabs to unload" aria-label="RAM">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="5.5" width="11" height="9" rx="1.6"/><rect x="7.5" y="8.5" width="5" height="3" rx="0.6"/><path d="M7.5 5.5V3.5M10 5.5V3.5M12.5 5.5V3.5M7.5 16.5v-2M10 16.5v-2M12.5 16.5v-2M4.5 8H2.8M4.5 12H2.8M15.5 8h1.7M15.5 12h1.7"/></svg>
     </button>
     <button id="info-btn" class="icon" title="Models, skills & guide" aria-label="Models, skills and guide">
       <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 9v5M10 6.2v.1"/></svg>
@@ -48,15 +48,23 @@
 
   <section id="info-view" class="view" hidden></section>
 
-  <section id="extensions-view" class="view" hidden>
-    <div class="ext-head">
-      <input id="ext-search" type="search" placeholder="Search extensions…" autocomplete="off">
-      <span id="ext-count" class="hint"></span>
+  <section id="memory-view" class="view" hidden>
+    <div class="mem-card">
+      <div class="mem-top">
+        <span id="mem-label" class="mem-label">Browser memory</span>
+        <strong id="mem-total" class="mem-total">–</strong>
+        <span id="mem-of" class="mem-of"></span>
+        <button id="mem-refresh" class="refresh" title="Measure again" aria-label="Measure again">↻</button>
+      </div>
+      <div id="mem-bar" class="mem-bar" role="img" aria-label="Memory by kind"></div>
+      <div id="mem-legend" class="mem-legend"></div>
+      <p id="mem-note" class="mem-note" hidden></p>
     </div>
-    <div id="ext-list"></div>
-    <div class="ext-foot">
-      <button id="ext-page">All extension settings <span class="ne">↗</span></button>
-      <button id="ext-store">Get more <span class="ne">↗</span></button>
+    <div id="mem-list"></div>
+    <div class="media-actions mem-actions">
+      <button id="mem-select-all">Select all</button>
+      <button id="mem-select-idle">Select idle</button>
+      <button id="mem-unload" class="primary" disabled>Unload</button>
     </div>
   </section>
 
@@ -128,6 +136,7 @@
   </footer>
 
   <script src="media.js"></script>
+  <script src="tabmem.js"></script>
   <script type="module" src="panel/main.js"></script>
 </body>
 </html>

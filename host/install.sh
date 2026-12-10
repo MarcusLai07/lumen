@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # Registers the local router as a native messaging host for every
-# Chromium browser found on this Mac (Dia, Chrome, Arc, Brave, Edge, ...).
+# Chromium browser found on this Mac (Chrome, Dia, Arc, Ardia, Brave, Edge, ...;
+# see browsers.js for how they're found).
 set -euo pipefail
 
-HOST_NAME="com.lumen.router"
-EXTENSION_ID="fndhgaclkabpgpmigidbibafjaijeglj" # fixed by the "key" in extension/manifest.json
 SRC="$(cd "$(dirname "$0")" && pwd)"
 
 # Run the router from ~/Library, not from the clone: macOS blocks browsers from
@@ -64,37 +63,10 @@ exec "$NODE_BIN" "$DIR/router.js" 2>>"$LOG_DIR/host.log"
 EOF
 chmod +x "$LAUNCHER"
 
-SUPPORT="$HOME/Library/Application Support"
-BROWSERS=(
-  "Dia/User Data"
-  "Google/Chrome"
-  "Google/Chrome Beta"
-  "Google/Chrome Canary"
-  "Arc/User Data"
-  "BraveSoftware/Brave-Browser"
-  "Microsoft Edge"
-  "Chromium"
-)
-
-installed=0
-for b in "${BROWSERS[@]}"; do
-  [[ -d "$SUPPORT/$b" ]] || continue
-  mkdir -p "$SUPPORT/$b/NativeMessagingHosts"
-  cat > "$SUPPORT/$b/NativeMessagingHosts/$HOST_NAME.json" <<EOF
-{
-  "name": "$HOST_NAME",
-  "description": "Lumen local model router",
-  "path": "$LAUNCHER",
-  "type": "stdio",
-  "allowed_origins": ["chrome-extension://$EXTENSION_ID/"]
-}
-EOF
-  echo "✓ $b"
-  installed=$((installed + 1))
-done
-
-if [[ $installed -eq 0 ]]; then
-  echo "No supported browser profile folders found." >&2
+# browsers.js finds every Chromium browser by its data folder (no list of names to keep
+# up to date) and writes the router's manifest into each one's NativeMessagingHosts.
+if ! "$NODE_BIN" "$SRC/browsers.js" register "$LAUNCHER"; then
+  echo "No Chromium browser found. Open your browser once, then run this again. (A browser Lumen doesn't know by name counts once it has an extension: load Lumen in it first.)" >&2
   exit 1
 fi
 

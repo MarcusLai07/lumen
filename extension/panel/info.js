@@ -26,6 +26,7 @@ const GUIDE = [
   ["Media strip", "Tabs playing (or paused) audio or video get a mini player above the box: play/pause, skip, seek, mute. Two or more show side by side. ⌄ minimizes them to small tabs; click one to open just that player. ✕ pauses it and hides it until it plays again."],
   ["Shortcut", "Set a keyboard shortcut in your browser's extensions → Keyboard shortcuts page. In Dia, move Dia's own Chat shortcut first (Settings → Shortcuts)."],
   ["Browsing", "The chat can read your other tabs, follow links (opened in a background tab and closed after) and load more YouTube comments when it needs more to answer. Read-only: it never clicks or types. Turn it off under Models & keys."],
+  ["RAM", "The chip button shows how much memory your browser uses and every profile's tabs, heaviest first. The moon unloads one tab; tick several (or Select idle) and Unload for more. Unloaded tabs stay where they are, folders and favorites included, and reload when you open them. Other profiles show up once Lumen is on in them too. Needs the local router."],
   ["Tech stack", "⚡ → Detect tech stack lists the page's frameworks, CMS, analytics, hosting and more. It runs on this device with no AI, so it costs no tokens; ask a follow-up and the model sees the list."],
   ["Voice", "Click the mic to dictate. Some browsers don't include speech recognition."],
 ];

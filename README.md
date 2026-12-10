@@ -7,7 +7,7 @@
 **Your own AI in the browser sidebar.**<br>
 Pick the model, sign in with the login you already have, and ask about the page you're on.
 
-Chrome · Arc · Brave · Edge · Dia &nbsp;—&nbsp; macOS
+Chrome · Arc · Brave · Edge · Dia · any Chromium browser &nbsp;—&nbsp; macOS
 
 [![Version](https://img.shields.io/github/manifest-json/v/MarcusLai07/lumen?filename=extension%2Fmanifest.json&style=flat-square&label=version&color=d97757)](extension/manifest.json)
 [![MIT license](https://img.shields.io/badge/license-MIT-4c4c4c?style=flat-square)](LICENSE)
@@ -27,7 +27,7 @@ Chrome · Arc · Brave · Edge · Dia &nbsp;—&nbsp; macOS
 curl -fsSL https://raw.githubusercontent.com/MarcusLai07/lumen/main/install.sh | bash
 ```
 
-It downloads Lumen to `~/Lumen`, sets up the small local router, copies the extension's folder path to your clipboard and opens your browser's extensions page. Then:
+It downloads Lumen to `~/Lumen`, sets up the small local router, copies the extension's folder path to your clipboard and opens your browser's extensions page (your default browser if it's Chromium-based). Then:
 
 1. Turn on **Developer mode** (top right).
 2. Click **Load unpacked** → press **⌘⇧G** → **⌘V** → Return → **Select**.
@@ -51,7 +51,7 @@ It downloads Lumen to `~/Lumen`, sets up the small local router, copies the exte
 
 Flags go after `bash -s --` when piped, e.g. `… | bash -s -- --with-video`.
 
-The router is copied to `~/Library/Application Support/lumen/` (macOS won't let a browser start programs inside `~/Documents`) and registered with Dia, Chrome, Arc, Brave, Edge and Chromium. API keys live in `~/.config/lumen/config.json`, readable only by you. Logs: `~/Library/Logs/lumen/host.log`.
+The router is copied to `~/Library/Application Support/lumen/` (macOS won't let a browser start programs inside `~/Documents`) and registered with every Chromium browser on your Mac. `host/browsers.js` finds them by their data folders rather than by name, so a browser it has never heard of works too; one with no extensions yet counts once you've loaded Lumen in it, so load it there and run the installer again. `node host/browsers.js` lists what it finds. API keys live in `~/.config/lumen/config.json`, readable only by you. Logs: `~/Library/Logs/lumen/host.log`.
 
 **Why the manual click?** Browsers only let you add an extension from outside their store through *Load unpacked*. No script is allowed to do it for you.
 
@@ -110,7 +110,7 @@ Installed a CLI after Lumen? Run the install line again so the router finds it.
 
 - **Save images & videos** from a page at full size, into `Downloads/Lumen/<site>/`.
 - **Pull request pages:** ⚡ → Instant has the PR's checks, a re-run of failed jobs, the full diff for follow-up questions, and the branch name. The list is checked every 3 minutes, finds a PR's tab anywhere (Dia live folders too), closes PR tabs once they're merged, and can notify you. Needs the [GitHub CLI](https://cli.github.com) signed in.
-- **Extensions manager** (🧩): every extension with on/off switches, options and remove.
+- **RAM view** (the chip button): how much memory your browser uses right now, read from macOS, split into tabs, the app, extensions and graphics. Below it, the tabs of every profile, heaviest first, with when you last opened each one. The moon unloads a single tab; tick several (or **Select idle** for ones untouched for 30 minutes, in every profile) and **Unload**. Unloaded tabs stay where they are, Dia folders and favorites included, and reload when you open them. The total updates to show what that freed. The per-tab figure is the JavaScript memory the page reports, so the whole tab uses more. To reach your other profiles, Lumen's background in each one keeps a small router connected (about 20 MB each).
 - **Attachments:** images, PDFs, text, a screenshot of the tab, or a recent download.
 - **Read-only browsing:** when it needs more, the AI can read your tabs and open links in the background. It never clicks or types, and asks before visiting links that came from nowhere. Allow one page and the rest of that site opens without asking for the rest of the chat; sites you name yourself never ask.
 - **Saved chats:** searchable history; edit a question or regenerate an answer.
@@ -171,6 +171,8 @@ Side panel (extension/)  ──native messaging──▶  host/router.js  ──
 - The panel (`extension/panel/`) owns the conversation and keeps chats in IndexedDB. API providers get the history with each request; CLI providers resume their own session.
 - CLIs run in an empty folder with tools off, so they only chat. Browsing tools (`host/providers/tools.js`) run in the panel; Claude Code reaches them through a small MCP server over a Unix socket.
 - The media strip (`extension/media.js`) needs no router. Add a site's skip buttons to `ADAPTERS`.
+- The RAM view's total comes from `host/memory.js`: the browser starts the router, so the router's parent is the browser and its other children are the browser's helpers, measured with `top` (Activity Monitor's footprint). Tabs come from `extension/tabmem.js`; other profiles answer through `extension/bridge-worker.js` and `host/bridge.js` (one Unix socket per profile in `~/Library/Caches/lumen/profiles`).
+- Browsers: `host/browsers.js` treats a folder under Application Support as a Chromium browser when its `Local State` lists profiles and one of them has extensions (NW.js and CEF apps have the first, not the second), or when it's a browser known by name. The installer and `host/bridge.js` both use it.
 - New provider: add a file in `host/providers/` and register it in `host/providers/index.js`.
 
 ```bash

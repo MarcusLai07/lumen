@@ -167,11 +167,11 @@ await wait(500);
 await click(".media-toggle", 350);
 await wait(700);
 
-// 5. Extensions manager (a still only).
-await click("#ext-btn");
+// 5. RAM view (a still only).
+await click("#mem-btn");
 await wait(1200);
-await shot("extensions");
-await click("#ext-btn");
+await shot("ram");
+await click("#mem-btn");
 await wait(900);
 await stop();
 await wait(200);

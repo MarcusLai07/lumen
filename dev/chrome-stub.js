@@ -11,11 +11,33 @@
     };
   };
 
+  const minAgo = (m) => Date.now() - m * 60e3;
   const tabs = [
-    { id: 1, windowId: 1, active: true, audible: false, groupId: 9, title: "Martin Garrix B2B Alesso – YouTube", url: "https://www.youtube.com/watch?v=abc", favIconUrl: "", mutedInfo: { muted: false } },
-    { id: 2, windowId: 1, active: false, groupId: 9, title: "Release notes – Docs", url: "https://docs.example.com/notes", favIconUrl: "" },
-    { id: 3, windowId: 1, active: false, groupId: -1, title: "Q3 report.pdf", url: "http://localhost/report.pdf", favIconUrl: "" },
+    { id: 1, windowId: 1, active: true, audible: false, groupId: 9, title: "Martin Garrix B2B Alesso – YouTube", url: "https://www.youtube.com/watch?v=abc", favIconUrl: "", mutedInfo: { muted: false }, lastAccessed: minAgo(0) },
+    { id: 2, windowId: 1, active: false, groupId: 9, title: "Release notes – Docs", url: "https://docs.example.com/notes", favIconUrl: "", lastAccessed: minAgo(12) },
+    { id: 3, windowId: 1, active: false, groupId: -1, title: "Q3 report.pdf", url: "http://localhost/report.pdf", favIconUrl: "", lastAccessed: minAgo(95) },
+    // For the RAM view: a tab in a Dia folder (a group tabGroups doesn't list), loose
+    // tabs left open for hours, and one that's already unloaded.
+    { id: 4, windowId: 1, active: false, groupId: 77, title: "Obry for Mac", url: "https://obry.app/", favIconUrl: "", lastAccessed: minAgo(260) },
+    { id: 5, windowId: 1, active: false, groupId: -1, title: "Steam Support – My Recent Help Requests", url: "https://help.steampowered.com/en/wizard/HelpRequest", favIconUrl: "", lastAccessed: minAgo(424) },
+    { id: 6, windowId: 1, active: false, groupId: -1, title: "Instagram", url: "https://www.instagram.com/", favIconUrl: "", lastAccessed: minAgo(54) },
+    { id: 7, windowId: 1, active: false, groupId: -1, discarded: true, status: "unloaded", title: "Untitled Diagram – draw.io", url: "https://app.diagrams.net/", favIconUrl: "", lastAccessed: minAgo(900) },
   ];
+  // JavaScript memory each page reports (the RAM view's "≈" figures), and the browser's
+  // memory as the router would read it; unloading a tab takes its share off.
+  const HEAPS = { 1: 412e6, 2: 38e6, 4: 96e6, 5: 22e6, 6: 188e6 };
+  const GB = 1024 ** 3;
+  const memory = { browser: "Dia", parts: { tabs: 4.23 * GB, app: 0.59 * GB, extensions: 0.44 * GB, gpu: 0.27 * GB, other: 0.23 * GB }, processes: 40, tabProcesses: 26, systemTotal: 24 * GB, freePercent: 62 };
+  let nextTabId = 100;
+  // Another profile ("Work"), as its copy of Lumen would report it through the router.
+  const WORK = [
+    { id: 601, windowId: 9, title: "RFM Analytics – CTG Portal", url: "https://ctg-portal.com/rfm-analytics", favIconUrl: "", discarded: false, active: true, audible: false, lastAccessed: minAgo(0), place: "", heap: 268e6 },
+    { id: 602, windowId: 9, title: "Shift swaps #393 – project-remix – GitHub", url: "https://github.com/acme/remix/pull/393", favIconUrl: "", discarded: false, active: false, audible: false, lastAccessed: minAgo(35), place: "", heap: 112e6 },
+    { id: 603, windowId: 9, title: "Expense claims – localhost:5174", url: "http://localhost:5174/expense-claims", favIconUrl: "", discarded: false, active: false, audible: false, lastAccessed: minAgo(70), place: "", heap: 96e6 },
+    { id: 604, windowId: 9, title: "Q4 roster – Google Sheets", url: "https://docs.google.com/spreadsheets/d/x", favIconUrl: "", discarded: false, active: false, audible: false, lastAccessed: minAgo(140), place: "folder", heap: 184e6 },
+    { id: 605, windowId: 9, title: "o2o-platform – Vercel", url: "https://vercel.com/o2o", favIconUrl: "", discarded: true, active: false, audible: false, lastAccessed: minAgo(300), place: "", heap: null },
+  ];
+  window.__workUnloaded = [];
 
   const store = (area) => {
     const data = {};
@@ -70,6 +92,25 @@
               { id: "codex-cli", name: "Codex (ChatGPT)", installed: false, account: null, connected: false, install: "npm i -g @openai/codex", signIn: "codex login" },
             ],
           });
+        } else if (msg.type === "memory") {
+          const total = Object.values(memory.parts).reduce((a, b) => a + b, 0);
+          setTimeout(() => onMessage.fire({ type: "memory_result", id: msg.id, data: { ...memory, parts: { ...memory.parts }, total, at: Date.now() } }), 120);
+        } else if (msg.type === "profiles") {
+          let data = true;
+          if (msg.action === "list") data = { self: { key: msg.input.self, name: "Personal" }, others: [{ key: "work-profile", name: "Work", tabs: WORK.map((t) => ({ ...t })) }] };
+          if (msg.action === "unload") {
+            data = { done: 0, errors: [] };
+            for (const id of msg.input.ids) {
+              const t = WORK.find((w) => w.id === id);
+              if (!t || t.discarded || t.active) continue;
+              memory.parts.tabs -= (t.heap || 60e6) * 2.4;
+              memory.tabProcesses -= 1;
+              Object.assign(t, { discarded: true, heap: null });
+              window.__workUnloaded.push(id);
+              data.done++;
+            }
+          }
+          setTimeout(() => onMessage.fire({ type: "profiles_result", id: msg.id, data }), 80);
         } else if (msg.type === "tool_result") {
           window.__toolResults = (window.__toolResults || []).concat(msg);
           pendingTool?.(msg);
@@ -150,7 +191,13 @@
       getURL: (p) => `/extension/${p}`,
       id: "fndhgaclkabpgpmigidbibafjaijeglj",
       lastError: null,
+      reload: () => (window.__reloaded = true),
       sendMessage: async (msg) => {
+        // ?harness&stale: a background worker from before the bridge (it doesn't answer).
+        if (msg.type === "bridge:status") {
+          if (location.search.includes("stale")) throw new Error("Could not establish connection. Receiving end does not exist.");
+          return { connected: true };
+        }
         if (msg.type === "prs:refresh") {
           await new Promise((r) => setTimeout(r, 400));
           await local.set({ prState: { ...PRS, error: null, checkedAt: Date.now() }, ...(!("prDone" in local.data) && { prDone: DONE }) });
@@ -172,7 +219,28 @@
         return tabs;
       },
       get: async (id) => tabs.find((t) => t.id === id) || Promise.reject(new Error("no tab")),
-      update: async (id, u) => Object.assign(tabs.find((t) => t.id === id) || {}, u),
+      update: async (id, u) => {
+        const tab = tabs.find((t) => t.id === id);
+        if (tab && u.active) {
+          tabs.forEach((t) => (t.active = false));
+          Object.assign(tab, { discarded: false, status: "complete", lastAccessed: Date.now() }); // opening an unloaded tab reloads it
+          setTimeout(() => chrome.tabs.onActivated.fire({ tabId: id, windowId: tab.windowId }), 5);
+        }
+        return Object.assign(tab || {}, u);
+      },
+      // Like Dia: the unloaded tab comes back with a new id and outside its group.
+      discard: async (id) => {
+        const tab = tabs.find((t) => t.id === id);
+        if (!tab) throw new Error(`No tab with id: ${id}.`);
+        if (tab.active) throw new Error("Cannot discard the active tab.");
+        const fresh = { ...tab, id: nextTabId++, discarded: true, status: "unloaded", groupId: -1, audible: false };
+        tabs.splice(tabs.indexOf(tab), 1, fresh);
+        memory.parts.tabs -= (HEAPS[id] || 60e6) * 2.4;
+        memory.tabProcesses -= 1;
+        window.__discarded = (window.__discarded || []).concat(id);
+        setTimeout(() => chrome.tabs.onReplaced.fire(fresh.id, id), 5);
+        return fresh;
+      },
       create: async (o) => {
         window.__created = o;
         const tab = { id: 50, windowId: 1, active: false, title: "Tracklist – 1001Tracklists", url: o.url, favIconUrl: "" };
@@ -187,27 +255,11 @@
       },
       captureVisibleTab: async () => "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==",
       onActivated: listeners(),
+      onCreated: listeners(),
       onUpdated: listeners(),
       onRemoved: listeners(),
+      onReplaced: listeners(),
     },
-    management: (() => {
-      const icon = `${location.origin}/extension/icons/icon-48.png`;
-      const exts = [
-        { id: "fndhgaclkabpgpmigidbibafjaijeglj", name: "Lumen", version: "0.3.0", enabled: true, mayDisable: true, installType: "development", type: "extension", icons: [{ size: 48, url: icon }] },
-        { id: "nordpass", name: "NordPass® Password Manager", version: "7.11.9", enabled: true, mayDisable: true, installType: "normal", type: "extension", optionsUrl: "https://example.com/options", icons: [] },
-        { id: "ublock", name: "uBlock Origin Lite", version: "2026.1021", enabled: false, mayDisable: true, installType: "normal", type: "extension", icons: [] },
-      ];
-      return {
-        getAll: async () => exts.map((e) => ({ ...e })),
-        setEnabled: async (id, on) => {
-          exts.find((e) => e.id === id).enabled = on;
-          setTimeout(() => window.chrome.management[on ? "onEnabled" : "onDisabled"].fire({ id }), 10);
-          window.__enabledCalls = (window.__enabledCalls || []).concat([[id, on]]);
-        },
-        uninstall: async (id) => (window.__uninstall = id),
-        onInstalled: listeners(), onUninstalled: listeners(), onEnabled: listeners(), onDisabled: listeners(),
-      };
-    })(),
     tabGroups: { query: async () => [{ id: 9, title: "Research", windowId: 1 }] },
     windows: { update: async () => {}, WINDOW_ID_CURRENT: -2 },
     scripting: {
@@ -236,6 +288,7 @@
             ] } },
           ]);
         }
+        if (func.name === "heapScript") return Promise.resolve([{ frameId: 0, result: HEAPS[target.tabId] ?? null }]);
         if (func.name === "linksScript") return Promise.resolve([{ frameId: 0, result: [["Full tracklist", "https://1001.tl/xyz"]] }]);
         if (func.name === "seekScript") {
           window.__seek = { tabId: target.tabId, seconds: args[0] };

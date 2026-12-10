@@ -119,7 +119,8 @@
 
   // ---------- panel side ----------
 
-  const POLL_MS = 1000;
+  const POLL_MS = 1000; // while something plays, so the seek bar moves
+  const PAUSED_POLL_MS = 5000; // while every player is paused
   const els = {};
   let tracked = new Set(); // tabs that have played sound (from the background worker)
   let dismissed = new Set(); // tabs the user closed in the strip; they return if they play again
@@ -171,8 +172,20 @@
       if (again) {
         again = false;
         refresh();
+      } else {
+        pollAfter(lastPlayers);
       }
     });
+  }
+
+  // Every second while something plays, every few seconds while all are paused, and not
+  // at all without players: a tab that starts playing wakes the strip (the tab and
+  // storage events in init), and each injected read costs the page a little.
+  function pollAfter(players) {
+    clearTimeout(timer);
+    timer = null;
+    if (!players.length || document.visibilityState !== "visible") return;
+    timer = setTimeout(refresh, players.some((p) => !p.state.paused) ? POLL_MS : PAUSED_POLL_MS);
   }
 
   async function readPlayers() {
@@ -384,12 +397,9 @@
   }
 
   function schedule() {
-    clearInterval(timer);
+    clearTimeout(timer);
     timer = null;
-    if (document.visibilityState === "visible") {
-      refresh();
-      timer = setInterval(refresh, POLL_MS);
-    }
+    refresh(); // when visible; it schedules the next one
   }
 
   // Tabs only join the strip once they make sound, and that list is lost when the
@@ -419,9 +429,11 @@
   async function init() {
     els.root = document.getElementById("media");
     els.list = document.getElementById("media-list");
-    const { mediaTabs = [] } = await chrome.storage.session.get("mediaTabs");
+    const { mediaTabs = [], mediaDiscovered } = await chrome.storage.session.get(["mediaTabs", "mediaDiscovered"]);
     tracked = new Set(mediaTabs);
-    discover();
+    // Once per browser session (session storage also empties when Lumen reloads): after
+    // that the background worker has seen every tab that played.
+    if (!mediaDiscovered) discover().then(() => chrome.storage.session.set({ mediaDiscovered: true }));
     chrome.storage.session.onChanged.addListener((changes) => {
       if (changes.mediaTabs) {
         tracked = new Set(changes.mediaTabs.newValue || []);

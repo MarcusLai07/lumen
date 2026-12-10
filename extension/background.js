@@ -1,4 +1,4 @@
-importScripts("prs-worker.js");
+importScripts("prs-worker.js", "tabmem.js", "bridge-worker.js");
 
 // Open the panel when the toolbar icon (or your shortcut) is used.
 // Browsers without a working chrome.sidePanel get a docked popup window instead.

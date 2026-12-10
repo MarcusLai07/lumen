@@ -52,7 +52,7 @@ if [[ $UNINSTALL == 1 ]]; then
   step "Removing Lumen"
   if [[ -x "$DEST/host/uninstall.sh" ]]; then "$DEST/host/uninstall.sh" | sed 's/^/  /'
   else # same as host/uninstall.sh, for when the folder is already gone
-    { find "$HOME/Library/Application Support" -maxdepth 4 -path "*NativeMessagingHosts/com.lumen.router.json" -print -delete 2>/dev/null || true; } | sed 's/^/  /'
+    { find "$HOME/Library/Application Support" -maxdepth 5 -path "*NativeMessagingHosts/com.lumen.router.json" -print -delete 2>/dev/null || true; } | sed 's/^/  /'
     rm -rf "$HOME/Library/Application Support/lumen"
   fi
   if [[ -d "$DEST" ]] && ask "Delete $DEST too?" n; then rm -rf "$DEST"; done_ "Deleted $DEST"; fi
@@ -139,15 +139,24 @@ fi
 EXT="$DEST/extension"
 BROWSER="${LUMEN_BROWSER:-}" # set to "none" to skip opening a browser (and the clipboard)
 [[ "$BROWSER" == none ]] || printf '%s' "$EXT" | pbcopy
+# Your default browser when it's Chromium-based (Safari and Firefox can't run Lumen):
+# Chromium apps keep their helper apps inside their framework (…framework/Versions/*/Helpers).
 if [[ -z "$BROWSER" ]]; then
-  for b in "Dia" "Google Chrome" "Arc" "Brave Browser" "Microsoft Edge" "Chromium"; do
+  default_id="$(plutil -convert json -o - "$HOME/Library/Preferences/com.apple.LaunchServices/com.apple.launchservices.secure.plist" 2>/dev/null |
+    node -e 'let s="";process.stdin.on("data",(d)=>(s+=d)).on("end",()=>{try{process.stdout.write(JSON.parse(s).LSHandlers.find((h)=>h.LSHandlerURLScheme==="https")?.LSHandlerRoleAll||"")}catch{}})' || true)"
+  app="$([[ -n "$default_id" ]] && mdfind "kMDItemCFBundleIdentifier == '$default_id'" 2>/dev/null | grep -m1 '\.app$' || true)"
+  if [[ -n "$app" ]] && compgen -G "$app/Contents/Frameworks/*.framework/Versions/*/Helpers/*.app" >/dev/null; then BROWSER="$app"; fi
+fi
+if [[ -z "$BROWSER" ]]; then
+  for b in "Google Chrome" "Dia" "Arc" "Ardia" "Brave Browser" "Microsoft Edge" "Vivaldi" "Opera" "Chromium"; do
     [[ -d "/Applications/$b.app" ]] && { BROWSER="$b"; break; }
   done
 fi
 if [[ -n "$BROWSER" && "$BROWSER" != none ]]; then open -a "$BROWSER" "chrome://extensions" 2>/dev/null || true; fi
+BROWSER_NAME="$(basename "${BROWSER:-}" .app)"
 
 say ""
-say "${bold}${ok}✓ Installed.${reset}${bold} One last step in $([[ -z "$BROWSER" || "$BROWSER" == none ]] && echo "your browser" || echo "$BROWSER")${reset} (the extensions page should be open):"
+say "${bold}${ok}✓ Installed.${reset}${bold} One last step in $([[ -z "$BROWSER" || "$BROWSER" == none ]] && echo "your browser" || echo "$BROWSER_NAME")${reset} (the extensions page should be open):"
 say ""
 say "  ${bold}1${reset}  Turn on ${bold}Developer mode${reset} (top right)"
 say "  ${bold}2${reset}  Click ${bold}Load unpacked${reset}, press ${bold}⌘⇧G${reset}, paste ${bold}⌘V${reset}, press Return, then ${bold}Select${reset}"

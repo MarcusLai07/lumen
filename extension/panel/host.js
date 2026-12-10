@@ -37,7 +37,7 @@ export function connect() {
       msg.isError ? r.error(msg.content) : r.done(msg.content);
       return;
     }
-    if (r && msg.type === "github_result") {
+    if (r && (msg.type === "github_result" || msg.type === "memory_result" || msg.type === "profiles_result")) {
       requests.delete(msg.id);
       msg.error ? r.error(msg.error) : r.done(msg.data);
       return;
@@ -98,17 +98,27 @@ export function chat(request, handlers) {
   };
 }
 
-// A GitHub request through the router's gh logins (see host/github.js).
-export function github(action, input = {}) {
+// One request, one answer ({ data } or { error }) from the router.
+function ask(msg) {
   return new Promise((resolve, reject) => {
     const id = crypto.randomUUID();
     requests.set(id, { done: resolve, error: (m) => reject(new Error(m)), delta() {} });
-    if (!post({ type: "github", id, action, input })) {
+    if (!post({ ...msg, id })) {
       requests.delete(id);
       reject(new Error("The local router isn't running."));
     }
   });
 }
+
+// A GitHub request through the router's gh logins (see host/github.js).
+export const github = (action, input = {}) => ask({ type: "github", action, input });
+
+// How much memory this browser uses, from macOS (see host/memory.js).
+export const memory = () => ask({ type: "memory" });
+
+// Your other profiles' tabs, through their copies of Lumen (see host/bridge.js):
+// "list" { self }, "unload" { key, ids }, "focus" { key, id }.
+export const profiles = (action, input = {}) => ask({ type: "profiles", action, input });
 
 // Run one of the router's own tools (e.g. video_transcript) without a model.
 // activity(msg) receives progress rows. Resolves with the tool's text.

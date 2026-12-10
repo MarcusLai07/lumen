@@ -11,7 +11,7 @@ import { createRunner, siteOf, sitesIn, urlsIn } from "./tools.js";
 import { renderInfo } from "./info.js";
 import { renderHistory } from "./history.js";
 import { renderMedia } from "./saver.js";
-import { renderExtensions } from "./extensions.js";
+import { renderMemory } from "./memory.js";
 import { renderPrs, counts as prCounts } from "./prs.js";
 import * as motion from "./motion.js";
 import { INSTANT } from "./instant.js";
@@ -24,11 +24,11 @@ const els = {
   modelLabel: $("model-label"),
   skillsMenu: $("skills-menu"),
   mediaView: $("media-view"),
-  extView: $("extensions-view"),
+  memView: $("memory-view"),
   prsView: $("prs-view"),
   prsBtn: $("prs-btn"),
   prsBadge: $("prs-badge"),
-  extBtn: $("ext-btn"),
+  memBtn: $("mem-btn"),
   model: $("model"),
   newChat: $("new-chat"),
   historyBtn: $("history-btn"),
@@ -85,7 +85,7 @@ host.on("hello", (msg) => {
 });
 
 host.on("down", ({ error }) => {
-  showBanner(`Can't reach the local router: ${error}\n\nRun host/install.sh from the repo, then reopen this panel.`);
+  showBanner(`Can't reach the local router: ${error}\n\nRun Lumen's installer again (it registers the router with every Chromium browser it finds, this one included), then reopen this panel.`);
 });
 
 // ---------- models ----------
@@ -233,7 +233,7 @@ function showView(view) {
   return switching;
 }
 
-const viewEl = (v) => ({ history: els.historyView, info: els.infoView, media: els.mediaView, extensions: els.extView, prs: els.prsView })[v] || els.messages;
+const viewEl = (v) => ({ history: els.historyView, info: els.infoView, media: els.mediaView, memory: els.memView, prs: els.prsView })[v] || els.messages;
 
 async function switchView(view) {
   const next = state.view === view ? null : view;
@@ -246,8 +246,8 @@ async function switchView(view) {
   els.historyView.hidden = state.view !== "history";
   els.infoView.hidden = state.view !== "info";
   els.mediaView.hidden = state.view !== "media";
-  els.extView.hidden = state.view !== "extensions";
-  els.extBtn.classList.toggle("on", state.view === "extensions");
+  els.memView.hidden = state.view !== "memory";
+  els.memBtn.classList.toggle("on", state.view === "memory");
   els.prsView.hidden = state.view !== "prs";
   els.prsBtn.classList.toggle("on", state.view === "prs");
   els.messages.hidden = state.view !== null;
@@ -261,9 +261,9 @@ async function switchView(view) {
     showInfo();
     motion.cascade(els.infoView.querySelectorAll(".acc"), { gap: 45 });
   }
-  if (state.view === "extensions") {
+  if (state.view === "memory") {
     let first = true;
-    renderExtensions({ changed: (list) => first && ((first = false), motion.cascade(list.children, { gap: 22 })) });
+    renderMemory({ toast, changed: (list) => first && ((first = false), motion.cascade(list.children, { gap: 22 })) });
   }
   if (state.view === "prs") {
     let first = true;
@@ -290,7 +290,7 @@ function showInfo() {
 
 els.historyBtn.addEventListener("click", () => showView("history"));
 els.infoBtn.addEventListener("click", () => showView("info"));
-els.extBtn.addEventListener("click", () => showView("extensions"));
+els.memBtn.addEventListener("click", () => showView("memory"));
 els.prsBtn.addEventListener("click", () => showView("prs"));
 
 // On the PR button: open PRs plus merged/closed ones you haven't read.

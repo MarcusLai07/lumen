@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Lumen",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Your own AI chat sidebar: pick the model, use your API key or your existing CLI login.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -20,7 +20,6 @@
     "contextMenus",
     "downloads",
     "declarativeNetRequestWithHostAccess",
-    "management",
     "alarms",
     "notifications"
   ],

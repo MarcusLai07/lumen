@@ -10,7 +10,11 @@ const PR_POLL_MINUTES = 3;
 const PR_DEFAULTS = { notify: true, autoOpen: false, autoClose: true };
 const PR_GROUP = "PRs";
 
-function github(action, input = {}) {
+// Through the router the background already keeps open (askBridge, bridge-worker.js);
+// without one, through a router started just for this request.
+async function github(action, input = {}) {
+  const viaBridge = await askBridge({ type: "github", action, input });
+  if (viaBridge) return viaBridge.data;
   return new Promise((resolve, reject) =>
     chrome.runtime.sendNativeMessage("com.lumen.router", { type: "github", id: crypto.randomUUID(), action, input }, (res) => {
       if (chrome.runtime.lastError) return reject(new Error(chrome.runtime.lastError.message));
